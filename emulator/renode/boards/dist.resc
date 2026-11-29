@@ -1,0 +1,6 @@
+# Power distribution (DIST)
+mach create "dist"
+include @{ROOT}/chip.resc
+# IS31FL3236A 36-channel LED driver (AD = GND -> 0x3C); runtime updates use HAL I2C interrupt mode
+machine LoadPlatformDescriptionFromString "leds: ElecEmu.IS31FL3236 @ i2c1 0x3C"
+sysbus LoadELF $elf

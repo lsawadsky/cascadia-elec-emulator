@@ -1,0 +1,11 @@
+# Telemetry (TEL)
+mach create "tel"
+include @{ROOT}/chip.resc
+# BNO086 IMU on I2C1 (0x4B): nRST from PC7 (I_NRST), INTN to PC8 (I_INTN)
+machine LoadPlatformDescriptionFromString "imu: ElecEmu.BNO086 @ i2c1 0x4B { Int -> gpioPortC@8 }"
+machine LoadPlatformDescriptionFromString "gpioPortC: { 7 -> imu@0 }"
+# u-blox NEO-M9V GPS on I2C2 (0x42, DDC)
+machine LoadPlatformDescriptionFromString "gps: ElecEmu.UbloxGps @ i2c2 0x42"
+sysbus LoadELF $elf
+# Radio (UART4) / cellular (USART2) frames go out with UART DMA
+include @{FW_SIM}/chip/dma_fix.resc

@@ -1,0 +1,24 @@
+# Shared STM32F103RCT6 setup for every board: firmware_v4's chip script (Renode F103 model + its
+# fixes), then our C# peripherals in place of the Python stubs (the C# types are compiled once by
+# renode_host.py before any board is created).
+include @{FW_SIM}/chip/stm32f103rct6.resc
+
+sysbus Unregister sysbus.adc1
+sysbus Unregister sysbus.adc2
+sysbus Unregister sysbus.i2c1
+sysbus Unregister sysbus.i2c2
+sysbus Unregister sysbus.spi1
+sysbus Unregister sysbus.spi2
+sysbus Unregister sysbus.dma1
+sysbus Unregister sysbus.dma2
+machine LoadPlatformDescriptionFromString "dma1: ElecEmu.STM32F1_DMA @ sysbus 0x40020000 { [0-6] -> nvic@[11-17] }"
+# F103xE: DMA2 ch1-3 -> IRQ 56-58, ch4 and ch5 share IRQ 59 (ch4 parked on 60 as in firmware_v4's fix)
+machine LoadPlatformDescriptionFromString "dma2: ElecEmu.STM32F1_DMA @ sysbus 0x40020400 { numberOfChannels: 5; [0-2] -> nvic@[56-58]; 3 -> nvic@60; 4 -> nvic@59 }"
+machine LoadPlatformDescriptionFromString "adc1: ElecEmu.STM32F1_ADC @ sysbus 0x40012400 { IRQ -> nvic@18; DMARequest -> dma1@1 }"
+machine LoadPlatformDescriptionFromString "adc2: ElecEmu.STM32F1_ADC @ sysbus 0x40012800 { IRQ -> nvic@18 }"
+machine LoadPlatformDescriptionFromString "i2c1: ElecEmu.STM32F1_I2C_Master @ sysbus 0x40005400 { EventInterrupt -> nvic@31; ErrorInterrupt -> nvic@32 }"
+machine LoadPlatformDescriptionFromString "i2c2: ElecEmu.STM32F1_I2C_Master @ sysbus 0x40005800 { EventInterrupt -> nvic@33; ErrorInterrupt -> nvic@34 }"
+machine LoadPlatformDescriptionFromString "spi1: ElecEmu.STM32F1_SPI_Master @ sysbus 0x40013000 { IRQ -> nvic@35 }"
+machine LoadPlatformDescriptionFromString "spi2: ElecEmu.STM32F1_SPI_Master @ sysbus 0x40003800 { IRQ -> nvic@36 }"
+# SWO console: ITM stimulus ports (CMSIS ITM_SendChar) -> collected by the host
+machine LoadPlatformDescriptionFromString "itm: ElecEmu.ITM @ sysbus 0xE0000000"

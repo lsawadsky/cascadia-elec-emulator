@@ -1,0 +1,8 @@
+# High Voltage Controller (HVC)
+mach create "hvc"
+include @{ROOT}/chip.resc
+# Shunt monitor: INA237 at 0x45 (shunt_runtime.h default)
+machine LoadPlatformDescriptionFromString "shunt: ElecEmu.INA237 @ i2c1 0x45"
+sysbus LoadELF $elf
+# ADC scan + circular DMA, UART DMA
+include @{FW_SIM}/chip/dma_fix.resc

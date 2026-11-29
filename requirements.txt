@@ -1,0 +1,8 @@
+pyrenode3 @ git+https://github.com/antmicro/pyrenode3.git@27362def38ce409b95c972ce494cd8517dac17a4
+pythonnet==3.2.1
+aiohttp
+pyyaml
+cantools
+pytest
+playwright
+olefile

@@ -1,0 +1,9 @@
+# Battery master (MST)
+mach create "mst"
+include @{ROOT}/chip.resc
+# isoSPI to two ADBMS1818s on the slaveboards: SPI2, chip select = PB12
+machine LoadPlatformDescriptionFromString "chain: ElecEmu.ADBMS1818Chain @ spi2 0"
+machine LoadPlatformDescriptionFromString "gpioPortB: { 12 -> chain@0 }"
+sysbus LoadELF $elf
+# Debug UART (USART1) transmits with DMA
+include @{FW_SIM}/chip/dma_fix.resc

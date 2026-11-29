@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electrical System Emulator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f6f3f%22/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="app">
+    <!-- Top bar -->
+    <header id="topbar">
+      <div class="topbar-group topbar-brand">
+        <span class="brand-dot" id="conn-dot" title="Connection status"></span>
+        <span class="brand-title">ELEC-EMU</span>
+        <span id="mock-badge" class="badge badge-mock hidden">MOCK</span>
+      </div>
+
+      <div class="topbar-group topbar-sim">
+        <div class="metric">
+          <span class="metric-label">TIME</span>
+          <span id="sim-time" class="metric-val mono">00:00.000</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">SPEED</span>
+          <span id="sim-speed" class="metric-val mono">0.00× real time</span>
+        </div>
+        <div class="sim-controls">
+          <button id="btn-pause" class="btn btn-sm" type="button" title="Pause / Resume simulation">Pause</button>
+          <button id="btn-restart" class="btn btn-sm btn-warn" type="button" title="Restart simulation">Restart</button>
+          <button id="btn-restart-bare" class="btn btn-sm" type="button" title="Restart with every cable unplugged, to set up the bench yourself like an integration test">Restart unplugged</button>
+        </div>
+      </div>
+
+      <div class="topbar-group topbar-alerts" id="alerts-bar" aria-live="polite">
+        <!-- Alert pills rendered dynamically -->
+      </div>
+    </header>
+
+    <!-- Disconnected banner -->
+    <div id="disconnected-banner" class="banner-disconnected hidden" role="alert">
+      Disconnected from emulator server — retrying every 2 s…
+    </div>
+
+    <!-- Main workspace (table + right side panel) -->
+    <div id="workspace">
+      <main id="table-pane">
+        <div id="table-wrap">
+          <svg id="bench-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div id="table-tooltip" class="tooltip hidden"></div>
+        <div id="table-hint">Click a device to inspect · Click a cable to plug/unplug · Scroll to zoom, drag to pan, 0 to fit</div>
+      </main>
+
+      <aside id="side-panel" aria-label="Selected device inspector">
+        <div id="side-empty" class="side-empty">
+          <div class="side-empty-title">No device selected</div>
+          <p>Click any board, device, or control on the bench to inspect its state, displays, and controls.</p>
+        </div>
+        <div id="side-content" class="hidden"></div>
+      </aside>
+    </div>
+
+    <!-- Bottom panel resize handle -->
+    <div id="bottom-resizer" title="Drag to resize bottom panel"></div>
+
+    <!-- Bottom panel (CAN / Logs / Telemetry) -->
+    <section id="bottom-panel" aria-label="Diagnostics panel">
+      <div id="bottom-header">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="can" role="tab" aria-selected="true" type="button">
+            CAN <span id="can-count" class="tab-badge mono">0</span>
+          </button>
+          <button class="tab" data-tab="logs" role="tab" aria-selected="false" type="button">
+            Logs <span id="logs-count" class="tab-badge mono">0</span>
+          </button>
+          <button class="tab" data-tab="telemetry" role="tab" aria-selected="false" type="button">
+            Telemetry <span id="tel-count" class="tab-badge mono">0</span>
+          </button>
+        </div>
+        <div class="bottom-header-actions">
+          <button id="btn-collapse-bottom" class="btn btn-xs" type="button" title="Collapse/expand bottom panel">▾</button>
+        </div>
+      </div>
+
+      <!-- CAN Tab -->
+      <div id="tab-can" class="tab-pane active">
+        <div class="pane-toolbar">
+          <input id="can-filter" class="input input-sm mono" type="search" placeholder="Filter by ID (0x401), name, or src…" autocomplete="off">
+          <button id="can-pause" class="btn btn-xs" type="button">Pause</button>
+          <button id="can-clear" class="btn btn-xs" type="button">Clear</button>
+          <span class="toolbar-sep"></span>
+          <form id="can-send-form" class="can-send-form" autocomplete="off">
+            <span class="form-label">Send:</span>
+            <input id="can-send-id" class="input input-xs mono" type="text" placeholder="0x300" title="CAN ID (hex 0x... or decimal)" list="can-id-list" required>
+            <datalist id="can-id-list"></datalist>
+            <label class="check-label" title="29-bit extended CAN ID">
+              <input id="can-send-ext" type="checkbox"> ext
+            </label>
+            <input id="can-send-data" class="input input-xs mono" type="text" placeholder="0102030405" title="Payload hex bytes (0-8 bytes)">
+            <button class="btn btn-xs btn-primary" type="submit">Send</button>
+            <span id="can-send-err" class="form-err"></span>
+          </form>
+        </div>
+        <div id="can-table-wrap" class="table-scroll">
+          <table id="can-table" class="data-table mono">
+            <thead>
+              <tr>
+                <th class="col-t">Time (ms)</th>
+                <th class="col-src">Src</th>
+                <th class="col-id">ID</th>
+                <th class="col-name">Name</th>
+                <th class="col-data">Data</th>
+                <th class="col-sig">Signals</th>
+              </tr>
+            </thead>
+            <tbody id="can-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logs Tab -->
+      <div id="tab-logs" class="tab-pane">
+        <div class="pane-toolbar">
+          <input id="logs-filter" class="input input-sm mono" type="search" placeholder="Filter logs by source or text…" autocomplete="off">
+          <button id="logs-pause" class="btn btn-xs" type="button">Pause</button>
+          <button id="logs-clear" class="btn btn-xs" type="button">Clear</button>
+        </div>
+        <div id="logs-output" class="log-scroll mono"></div>
+      </div>
+
+      <!-- Telemetry Tab -->
+      <div id="tab-telemetry" class="tab-pane">
+        <div class="pane-toolbar">
+          <span id="tel-summary" class="mono muted">Pit telemetry stream</span>
+          <span class="toolbar-sep"></span>
+          <input id="tel-filter" class="input input-sm mono" type="search" placeholder="Filter telemetry…" autocomplete="off">
+          <button id="tel-pause" class="btn btn-xs" type="button">Pause</button>
+          <button id="tel-clear" class="btn btn-xs" type="button">Clear</button>
+        </div>
+        <div id="tel-output" class="log-scroll mono"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

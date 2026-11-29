@@ -1,0 +1,10 @@
+# Motor Drive Interface (MDI)
+mach create "mdi"
+include @{ROOT}/chip.resc
+# Two DAC7571s at 0x4C: I2C1 = regen, I2C2 = accel (mdi_driver.c)
+machine LoadPlatformDescriptionFromString "dac_regen: ElecEmu.DAC7571 @ i2c1 0x4C"
+machine LoadPlatformDescriptionFromString "dac_accel: ElecEmu.DAC7571 @ i2c2 0x4C"
+# MAX31865 RTD converter on SPI1, chip select = PA4
+machine LoadPlatformDescriptionFromString "rtd: ElecEmu.MAX31865 @ spi1 0"
+machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> rtd@0 }"
+sysbus LoadELF $elf

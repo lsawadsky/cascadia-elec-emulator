@@ -1,0 +1,8 @@
+# Driver display (DRD)
+mach create "drd"
+include @{ROOT}/chip.resc
+# ST7565 128x64 LCD on SPI1 (hardware NSS), A0 = PA6, /RESET = PB10
+machine LoadPlatformDescriptionFromString "lcd: ElecEmu.ST7565 @ spi1 0"
+machine LoadPlatformDescriptionFromString "gpioPortA: { 6 -> lcd@0 }"
+machine LoadPlatformDescriptionFromString "gpioPortB: { 10 -> lcd@1 }"
+sysbus LoadELF $elf

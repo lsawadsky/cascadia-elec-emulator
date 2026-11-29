@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+/run/
+# Large raw binaries stay on disk but out of git (originals are in Google Drive / Altium365)
+reference/altium/**/*.PcbDoc
+reference/altium/**/*.PcbLib
+reference/docs/*.pdf
+reference/docs/*.docx
+reference/drive/
+*.Cam
+*.IntLib
+*.step
+*.STEP
+
+# Team-internal material: documentation of the car, design references, worker notes (not published)
+reference/
+internal/
+.work/
+docs/ASSUMPTIONS.md
+docs/FIRMWARE_FINDINGS.md
+docs/GUIDE.md
+docs/TESTS_FOR_USER.md

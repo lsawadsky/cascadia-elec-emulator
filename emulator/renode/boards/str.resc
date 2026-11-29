@@ -1,0 +1,6 @@
+# Steering wheel (STR)
+mach create "str"
+include @{ROOT}/chip.resc
+# AS1115 7-segment driver: the firmware addresses it at 7-bit 0x00 (hex_driver.h)
+machine LoadPlatformDescriptionFromString "hex: ElecEmu.AS1115 @ i2c1 0x00"
+sysbus LoadELF $elf
