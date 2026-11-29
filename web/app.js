@@ -106,6 +106,59 @@ elBtnRestart.addEventListener("click", () => {
   sendCommand({ cmd: "sim", action: "restart" });
 });
 
+const pathsButton = document.getElementById("btn-paths");
+const pathsDialog = document.getElementById("paths-dialog");
+const firmwarePath = document.getElementById("firmware-path");
+const sunlinkPath = document.getElementById("sunlink-path");
+const pathsStatus = document.getElementById("paths-status");
+const pathsSave = document.getElementById("paths-save");
+let restartingForPaths = false;
+
+const localUi = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+pathsButton.classList.toggle("hidden", isMock || !localUi);
+
+pathsButton.addEventListener("click", async () => {
+  pathsSave.disabled = true;
+  pathsStatus.textContent = "Loading paths…";
+  pathsDialog.showModal();
+  try {
+    const response = await fetch("/paths", { cache: "no-store" });
+    if (!response.ok) throw new Error("Could not load checkout paths.");
+    const paths = await response.json();
+    firmwarePath.value = paths.firmware;
+    sunlinkPath.value = paths.sunlink;
+    pathsStatus.textContent = paths.startup_error || "";
+    pathsSave.disabled = false;
+    firmwarePath.focus();
+  } catch (error) {
+    pathsStatus.textContent = error.message;
+  }
+});
+
+document.getElementById("paths-cancel").addEventListener("click", () => pathsDialog.close());
+document.getElementById("paths-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  pathsSave.disabled = true;
+  pathsStatus.textContent = "Saving paths…";
+  try {
+    const response = await fetch("/paths", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firmware: firmwarePath.value, sunlink: sunlinkPath.value }),
+    });
+    if (!response.ok) {
+      const { error } = await response.json();
+      throw new Error(error || "Could not save checkout paths.");
+    }
+    restartingForPaths = true;
+    pathsDialog.close();
+    setConnectionState("disconnected");
+  } catch (error) {
+    pathsStatus.textContent = error.message;
+    pathsSave.disabled = false;
+  }
+});
+
 function formatSimTime(ms) {
   const totalMs = Math.max(0, Number(ms) || 0);
   const hours = Math.floor(totalMs / 3600000);
@@ -846,6 +899,12 @@ const telStream = createLogStream(elTelOut, elTelCount, elTelFilter, elTelPause,
 function handleMessage(msg) {
   if (!msg || !msg.type) return;
 
+  if (msg.type === "startup_error") {
+    elBanner.textContent = localUi ? "Emulator startup failed. Open Paths for details." : "Emulator startup failed.";
+    elBanner.classList.remove("hidden");
+    return;
+  }
+
   if (msg.type === "layout") {
     layout = msg;
     table.renderLayout(layout);
@@ -905,6 +964,9 @@ function handleMessage(msg) {
 function setConnectionState(state) {
   elConnDot.classList.remove("connected", "disconnected", "mock");
   elConnDot.classList.add(state);
+  elBanner.textContent = restartingForPaths
+    ? "Restarting the emulator with the saved checkout paths…"
+    : "Disconnected from emulator server — retrying every 2 s…";
   elBanner.classList.toggle("hidden", state !== "disconnected");
 }
 
@@ -927,6 +989,7 @@ function connectWs() {
   ws = socket;
 
   socket.addEventListener("open", () => {
+    restartingForPaths = false;
     setConnectionState("connected");
   });
 

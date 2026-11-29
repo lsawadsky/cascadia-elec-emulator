@@ -13,12 +13,11 @@ from __future__ import annotations
 import collections
 import threading
 import time
-from pathlib import Path
 
 from . import config
 from .renode_host import CanFrame
 
-DBC_PATH = Path.home() / "solar" / "sunlink" / "dbc" / "cascadia.dbc"
+DBC_PATH = config.SUNLINK_DIR / config.DBC_REL_PATH
 
 # (cable id, node a, node b) for every harness carrying CAN
 CAN_LINKS = [

@@ -1,7 +1,7 @@
 # Shared STM32F103RCT6 setup for every board: firmware_v4's chip script (Renode F103 model + its
 # fixes), then our C# peripherals in place of the Python stubs (the C# types are compiled once by
 # renode_host.py before any board is created).
-include @{FW_SIM}/chip/stm32f103rct6.resc
+include "{FW_SIM}/chip/stm32f103rct6.resc"
 
 sysbus Unregister sysbus.adc1
 sysbus Unregister sysbus.adc2

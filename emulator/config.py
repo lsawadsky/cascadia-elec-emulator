@@ -1,17 +1,61 @@
 """Paths and tunables. Override with environment variables."""
 
+import json
+import logging
 import os
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = ROOT / "run"  # build logs, captured frames, etc. (gitignored)
+PATHS_FILE = RUN_DIR / "checkout-paths.json"
+
+
+def load_checkout_paths() -> dict:
+    try:
+        paths = json.loads(PATHS_FILE.read_text())
+        if not isinstance(paths, dict) or any(not isinstance(p, str) for p in paths.values()):
+            raise ValueError("expected checkout paths")
+        return paths
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        logging.warning("Could not read %s: %s", PATHS_FILE, exc)
+        return {}
+
+
+_paths = load_checkout_paths()
 
 # The firmware_v4 checkout whose boards get "flashed". Edit code there, press Flash in the UI.
-FIRMWARE_DIR = Path(os.environ.get("ELEC_FIRMWARE_DIR", Path.home() / "solar" / "firmware_v4"))
+FIRMWARE_DIR = Path(_paths.get("firmware", os.environ.get(
+    "ELEC_FIRMWARE_DIR", Path.home() / "solar" / "firmware_v4"))).expanduser().absolute()
+SUNLINK_DIR = Path(_paths.get("sunlink", os.environ.get(
+    "ELEC_SUNLINK_DIR", Path.home() / "solar" / "sunlink"))).expanduser().absolute()
+DBC_REL_PATH = Path("dbc/cascadia.dbc")
 
 # firmware_v4's SIL setup (sim/setup/setup.sh) installs a pinned Renode build; we reuse it and the
 # STM32F103RCT6 chip description that lives next to it.
-RENODE_DIR = Path(os.environ.get("PYRENODE_PATH", FIRMWARE_DIR / "sim" / ".renode"))
+_renode_override = os.environ.get("PYRENODE_PATH")
+
+
+def renode_dir(firmware: Path) -> Path:
+    return Path(_renode_override) if _renode_override else firmware / "sim" / ".renode"
+
+
+RENODE_DIR = renode_dir(FIRMWARE_DIR)
 FW_SIM_DIR = FIRMWARE_DIR / "sim" / "emulation"
+
+
+def save_checkout_paths(firmware: Path, sunlink: Path):
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=RUN_DIR, delete=False) as temp:
+        try:
+            json.dump({"firmware": str(firmware), "sunlink": str(sunlink)}, temp)
+            temp.close()
+            os.replace(temp.name, PATHS_FILE)
+        finally:
+            Path(temp.name).unlink(missing_ok=True)
+
 
 # ARM toolchain used by the Flash button (cmake presets call arm-none-eabi-gcc from PATH).
 ARM_TOOLCHAIN_BIN = Path(os.environ.get(
@@ -42,8 +86,6 @@ STEP_MS = float(os.environ.get("ELEC_STEP_MS", "20"))
 QUANTUM_S = os.environ.get("ELEC_QUANTUM_S", "0.001")  # must be <= SysTick period (1 ms) or ticks get lost
 
 BOARDS = ["dist", "hvc", "mst", "drd", "str", "tel", "mdi"]
-
-RUN_DIR = ROOT / "run"  # build logs, captured frames, etc. (gitignored)
 
 # HVC's ADC is triggered by TIM3 at 10 kHz (60k DMA transfers/s for 6 channels). The firmware
 # averages 100 samples per half buffer and reports the results every 200 ms, so triggering at

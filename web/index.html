@@ -30,6 +30,7 @@
           <button id="btn-pause" class="btn btn-sm" type="button" title="Pause / Resume simulation">Pause</button>
           <button id="btn-restart" class="btn btn-sm btn-warn" type="button" title="Restart simulation">Restart</button>
           <button id="btn-restart-bare" class="btn btn-sm" type="button" title="Restart with every cable unplugged, to set up the bench yourself like an integration test">Restart unplugged</button>
+          <button id="btn-paths" class="btn btn-sm hidden" type="button">Paths</button>
         </div>
       </div>
 
@@ -37,6 +38,22 @@
         <!-- Alert pills rendered dynamically -->
       </div>
     </header>
+
+    <dialog id="paths-dialog" aria-labelledby="paths-title">
+      <form id="paths-form">
+        <h2 id="paths-title">Checkout paths</h2>
+        <label for="firmware-path">Firmware checkout</label>
+        <input id="firmware-path" class="input mono" type="text" required spellcheck="false" autocomplete="off">
+        <label for="sunlink-path">Sunlink checkout</label>
+        <input id="sunlink-path" class="input mono" type="text" required spellcheck="false" autocomplete="off">
+        <p class="muted">Saving restarts the emulator and resets the bench.</p>
+        <p id="paths-status" class="form-err" role="status"></p>
+        <div class="paths-actions">
+          <button id="paths-cancel" class="btn" type="button">Cancel</button>
+          <button id="paths-save" class="btn btn-primary" type="submit" disabled>Save and restart</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Disconnected banner -->
     <div id="disconnected-banner" class="banner-disconnected hidden" role="alert">

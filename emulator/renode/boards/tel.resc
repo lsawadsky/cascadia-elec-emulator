@@ -8,4 +8,4 @@ machine LoadPlatformDescriptionFromString "gpioPortC: { 7 -> imu@0 }"
 machine LoadPlatformDescriptionFromString "gps: ElecEmu.UbloxGps @ i2c2 0x42"
 sysbus LoadELF $elf
 # Radio (UART4) / cellular (USART2) frames go out with UART DMA
-include @{FW_SIM}/chip/dma_fix.resc
+include "{FW_SIM}/chip/dma_fix.resc"

@@ -6,4 +6,4 @@ machine LoadPlatformDescriptionFromString "chain: ElecEmu.ADBMS1818Chain @ spi2 
 machine LoadPlatformDescriptionFromString "gpioPortB: { 12 -> chain@0 }"
 sysbus LoadELF $elf
 # Debug UART (USART1) transmits with DMA
-include @{FW_SIM}/chip/dma_fix.resc
+include "{FW_SIM}/chip/dma_fix.resc"

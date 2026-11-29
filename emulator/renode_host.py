@@ -100,8 +100,7 @@ def _merged_cs() -> Path:
 
 
 def _preprocess(resc: Path) -> Path:
-    """Board scripts write @{FW_SIM}/... and @{CS}/... (Renode can't join a variable and a path);
-    fill in the absolute paths and include the result from run/."""
+    """Fill in absolute paths in Renode scripts and include the generated files from run/."""
     text = (resc.read_text().replace("{FW_SIM}", config.FW_SIM_DIR.as_posix()).replace("{CS}", CS_DIR.as_posix())
             .replace("{ROOT}", RESC_OUT.as_posix()))
     out = RESC_OUT / resc.name

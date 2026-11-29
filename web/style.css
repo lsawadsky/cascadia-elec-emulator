@@ -246,6 +246,21 @@ html, body {
 .input-sm { height: 22px; width: 220px; }
 .input-xs { height: 22px; }
 
+#paths-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+#paths-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+#paths-form { display: grid; gap: 8px; }
+#paths-form h2 { margin: 0 0 6px; font-size: 16px; }
+#paths-form p { margin: 0; overflow-wrap: anywhere; }
+#paths-status:empty { display: none; }
+.paths-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+
 /* Workspace: table + side panel */
 #workspace {
   display: flex;

@@ -5,4 +5,4 @@ include @{ROOT}/chip.resc
 machine LoadPlatformDescriptionFromString "shunt: ElecEmu.INA237 @ i2c1 0x45"
 sysbus LoadELF $elf
 # ADC scan + circular DMA, UART DMA
-include @{FW_SIM}/chip/dma_fix.resc
+include "{FW_SIM}/chip/dma_fix.resc"

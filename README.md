@@ -51,8 +51,10 @@ firmware in the firmware repo are behavioural models.
 
 ## Setup
 
-Expects the firmware repo at `~/solar/firmware_v4` (override with `ELEC_FIRMWARE_DIR`) and the DBC at
-`~/solar/sunlink/dbc/cascadia.dbc`.
+The default checkouts are `~/solar/firmware_v4` and `~/solar/sunlink`. Open **Paths** in the
+emulator's local web interface to change them. **Save and restart** applies both paths and resets
+the bench. Saved paths take precedence over `ELEC_FIRMWARE_DIR` and `ELEC_SUNLINK_DIR`.
+The Sunlink checkout supplies `dbc/cascadia.dbc`.
 
 1. `~/solar/firmware_v4/sim/setup/setup.sh`: installs the pinned Renode build.
 2. Arm GCC in `~/.local/opt/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi` (or set
